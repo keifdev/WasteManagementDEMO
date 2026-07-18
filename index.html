@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearCycle · Smart Waste Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* ===== ROOT VARIABLES ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green: #1A3C2B;
+      --green-light: #2a5a3f;
+      --lime: #B8F04A;
+      --lime-glow: rgba(184,240,74,0.3);
+      --sand: #E8D9BB;
+      --charcoal: #2C2C2C;
+      --offwhite: #F5F2EC;
+      --muted: #6B7B6E;
+      --white: #ffffff;
+      --shadow: 0 20px 60px rgba(0,0,0,0.08);
+      --shadow-heavy: 0 30px 80px rgba(0,0,0,0.12);
+      --radius: 24px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--offwhite);
+      color: var(--charcoal);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .btn-primary {
+      background: var(--lime);
+      color: var(--green);
+      box-shadow: 0 4px 16px var(--lime-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px var(--lime-glow);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--sand);
+      color: var(--sand);
+    }
+    .btn-outline:hover {
+      background: var(--sand);
+      color: var(--green);
+    }
+    .btn-white {
+      background: var(--white);
+      color: var(--green);
+    }
+    .btn-white:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(255,255,255,0.3);
+    }
+    .btn-dark {
+      background: var(--green);
+      color: var(--lime);
+    }
+    .btn-dark:hover {
+      background: #0f2619;
+      transform: translateY(-3px);
+    }
+
+    /* ===== NAVIGATION ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 72px;
+      background: rgba(26, 60, 43, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(184,240,74,0.08);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: var(--lime);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-logo i { font-size: 1.6rem; }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--lime);
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-login-btn {
+      background: var(--lime);
+      color: var(--green) !important;
+      padding: 0.4rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+    .nav-login-btn::after { display: none !important; }
+    .nav-login-btn:hover {
+      background: #a3d63a !important;
+      color: var(--green) !important;
+      transform: scale(1.05);
+    }
+    .login-badge {
+      background: var(--lime);
+      color: var(--green);
+      padding: 0.3rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      padding: 120px 5% 60px;
+      background: linear-gradient(135deg, var(--green) 0%, #0d1f15 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(184,240,74,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-text { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 30px;
+      height: 2px;
+      background: var(--lime);
+    }
+    .hero-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+    }
+    .hero-headline span {
+      color: var(--lime);
+      position: relative;
+    }
+    .hero-headline span::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--lime);
+      opacity: 0.3;
+      border-radius: 4px;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.7);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .cycle-wrapper {
+      position: relative;
+      width: min(420px, 85vw);
+      aspect-ratio: 1;
+    }
+    .cycle-svg {
+      width: 100%;
+      height: 100%;
+      animation: spin 30s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cycle-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .cycle-center-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      color: var(--lime);
+      line-height: 1;
+    }
+    .cycle-center-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-top: 0.3rem;
+    }
+
+    /* ===== STATS BAR ===== */
+    .stats-bar {
+      background: var(--lime);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 2.5rem 7%;
+      gap: 1rem;
+    }
+    .stat {
+      text-align: center;
+      padding: 0.5rem;
+    }
+    .stat-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .stat-desc {
+      font-size: 0.9rem;
+      color: var(--green);
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    /* ===== SECTION BASE ===== */
+    section { padding: 5rem 5%; }
+    .section-header {
+      margin-bottom: 3rem;
+    }
+    .section-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--lime);
+      background: var(--green);
+      display: inline-block;
+      padding: 0.25rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 0.5rem;
+      line-height: 1.1;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.7;
+    }
+    .section-title-light { color: var(--white); }
+    .section-sub-light { color: rgba(255,255,255,0.7); }
+
+    /* ===== PILLARS ===== */
+    #pillars { background: var(--offwhite); }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .pillar-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem 1.8rem;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--lime);
+      transition: var(--transition);
+    }
+    .pillar-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-heavy);
+    }
+    .pillar-card:hover::before { width: 6px; }
+    .pillar-icon { font-size: 2.4rem; display: block; margin-bottom: 0.8rem; }
+    .pillar-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--green);
+      margin-bottom: 0.4rem;
+    }
+    .pillar-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ===== HOW IT WORKS (STEPS) ===== */
+    #how {
+      background: var(--green);
+    }
+    #how .section-eyebrow {
+      background: var(--lime);
+      color: var(--green);
+    }
+    #how .section-title {
+      color: var(--white);
+    }
+    #how .section-sub {
+      color: rgba(255,255,255,0.7);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .step-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(184,240,74,0.15);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: var(--transition);
+      backdrop-filter: blur(4px);
+    }
+    .step-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--lime);
+      background: rgba(255,255,255,0.08);
+    }
+    .step-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: rgba(184,240,74,0.2);
+      line-height: 1;
+      margin-bottom: 0.8rem;
+    }
+    .step-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--lime);
+      margin-bottom: 0.4rem;
+    }
+    .step-desc {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.6;
+    }
+
+    /* ===== SORTING GUIDE ===== */
+    #sort { background: var(--white); }
+    .sort-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1.2rem;
+    }
+    .bin-card {
+      border-radius: 16px;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+    .bin-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--green);
+      box-shadow: var(--shadow);
+    }
+    .bin-icon { font-size: 2.4rem; display: block; margin-bottom: 0.4rem; }
+    .bin-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+    .bin-items {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 0.2rem;
+    }
+    .bin-green { background: #d9f0e0; }
+    .bin-blue { background: #d6eaf8; }
+    .bin-yellow { background: #fef9c3; }
+    .bin-red { background: #fdecea; }
+    .bin-brown { background: #f3e8d5; }
+    .bin-magenta { background: #f5d6e8; }
+
+    /* ===== CTA ===== */
+    #cta {
+      background: linear-gradient(135deg, var(--lime) 0%, #a3d63a 100%);
+      text-align: center;
+      padding: 5rem 5%;
+    }
+    #cta .section-eyebrow {
+      background: var(--green);
+      color: var(--lime);
+    }
+    #cta .section-title {
+      color: var(--green);
+      max-width: 100%;
+    }
+    #cta .section-sub {
+      color: var(--green);
+      margin: 0 auto 2.5rem;
+      max-width: 600px;
+    }
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--charcoal);
+      padding: 3rem 5%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .footer-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--lime);
+      font-size: 1.2rem;
+    }
+    .footer-copy, .footer-dev {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+    }
+    .footer-dev a {
+      color: var(--lime);
+      transition: var(--transition);
+    }
+    .footer-dev a:hover { color: var(--white); }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-links a {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+    .footer-links a:hover { color: var(--lime); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 968px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 100px;
+      }
+      .hero-sub { margin: 0 auto 2rem; }
+      .hero-actions { justify-content: center; }
+      .hero-visual { order: -1; }
+      .stats-bar { grid-template-columns: 1fr; gap: 1.5rem; }
+      .nav-links { gap: 1rem; }
+      .nav-links a { font-size: 0.7rem; }
+    }
+    @media (max-width: 600px) {
+      nav { height: 60px; }
+      .nav-logo { font-size: 1rem; }
+      .nav-links { gap: 0.5rem; }
+      .nav-links a { font-size: 0.6rem; letter-spacing: 0.02em; }
+      .nav-login-btn { padding: 0.2rem 0.8rem; font-size: 0.65rem; }
+      .sort-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; text-align: center; }
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--green);
+      color: var(--lime);
+      padding: 0.8rem 2rem;
+      border-radius: 50px;
+      font-weight: 500;
+      box-shadow: var(--shadow-heavy);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: var(--transition);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.6s ease-out forwards;
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-logo"><i class="fas fa-leaf"></i>ClearCycle</div>
+  <ul class="nav-links">
+    <li><a href="#pillars">About</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#sort">Sorting</a></li>
+    <li><a href="#cta">Join</a></li>
+    <li><a href="login.html" class="nav-login-btn"><i class="fas fa-user-circle"></i> Login</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-text">
+    <p class="hero-eyebrow animate-fade-up">♻️ Sustainable Communities</p>
+    <h1 class="hero-headline animate-fade-up delay-1">
+      Smart Waste<br />
+      <span>Management</span><br />
+      Monitoring System
+    </h1>
+    <p class="hero-sub animate-fade-up delay-2">
+      Track waste disposal, promote sustainability, and build cleaner communities — one check-in at a time.
+    </p>
+    <div class="hero-actions animate-fade-up delay-3">
+      <a href="login.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Get Started</a>
+      <a href="#sort" class="btn btn-outline">Sorting Guide</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="cycle-wrapper">
+      <svg class="cycle-svg" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="165" stroke="rgba(184,240,74,0.15)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <path d="M200,35 A165,165 0 0,1 345,200" stroke="#B8F04A" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M345,200 A165,165 0 0,1 200,365" stroke="rgba(184,240,74,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M200,365 A165,165 0 0,1 55,200" stroke="rgba(184,240,74,.2)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M55,200 A165,165 0 0,1 200,35" stroke="rgba(184,240,74,.1)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <polygon points="345,195 356,200 345,205" fill="#B8F04A"/>
+        <circle cx="200" cy="35" r="22" fill="#1A3C2B" stroke="#B8F04A" stroke-width="2"/>
+        <circle cx="365" cy="200" r="22" fill="#1A3C2B" stroke="rgba(184,240,74,.5)" stroke-width="2"/>
+        <circle cx="200" cy="365" r="22" fill="#1A3C2B" stroke="rgba(184,240,74,.3)" stroke-width="2"/>
+        <circle cx="35" cy="200" r="22" fill="#1A3C2B" stroke="rgba(184,240,74,.15)" stroke-width="2"/>
+        <text x="200" y="42" text-anchor="middle" font-size="18" fill="#B8F04A">♻</text>
+        <text x="365" y="207" text-anchor="middle" font-size="18" fill="rgba(184,240,74,.6)">🌱</text>
+        <text x="200" y="372" text-anchor="middle" font-size="18" fill="rgba(184,240,74,.4)">⚡</text>
+        <text x="35" y="207" text-anchor="middle" font-size="18" fill="rgba(184,240,74,.2)">🏭</text>
+        <circle cx="200" cy="200" r="55" fill="#0F2619" stroke="rgba(184,240,74,.15)" stroke-width="1.5"/>
+      </svg>
+      <div class="cycle-center">
+        <div class="cycle-center-num" id="heroCounter">78%</div>
+        <div class="cycle-center-label">diverted from landfill</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<div class="stats-bar">
+  <div class="stat"><span class="stat-icon">🌍</span><div class="stat-num">60%</div><div class="stat-desc">Less methane</div></div>
+  <div class="stat"><span class="stat-icon">💧</span><div class="stat-num">85%</div><div class="stat-desc">Water saved</div></div>
+  <div class="stat"><span class="stat-icon">♻️</span><div class="stat-num">92%</div><div class="stat-desc">Recyclable</div></div>
+</div>
+
+<!-- ===== PILLARS ===== -->
+<section id="pillars">
+  <div class="section-header">
+    <span class="section-eyebrow">Why It Matters</span>
+    <h2 class="section-title">The case for better waste management</h2>
+    <p class="section-sub">Waste drives climate change, contaminates water, and depletes resources. Tackling it is one of the highest-leverage environmental actions.</p>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar-card"><span class="pillar-icon">🌍</span><div class="pillar-title">Climate Impact</div><p class="pillar-desc">Landfills are major methane sources. Composting organics cuts greenhouse gas emissions significantly.</p></div>
+    <div class="pillar-card"><span class="pillar-icon">💧</span><div class="pillar-title">Water Protection</div><p class="pillar-desc">Proper disposal prevents toxins from leaching into groundwater and protects our water sources.</p></div>
+    <div class="pillar-card"><span class="pillar-icon">🏙️</span><div class="pillar-title">Community Health</div><p class="pillar-desc">Clean infrastructure reduces respiratory illness and creates healthier communities for everyone.</p></div>
+    <div class="pillar-card"><span class="pillar-icon">⚙️</span><div class="pillar-title">Resource Recovery</div><p class="pillar-desc">Recycling reduces the need for raw mining. Trash becomes treasure when properly sorted.</p></div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section id="how">
+  <div class="section-header">
+    <span class="section-eyebrow">The Process</span>
+    <h2 class="section-title">From your bin to a better world</h2>
+    <p class="section-sub">Understanding what happens after you dispose of waste makes it easier to do it right. The journey has five key stages.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-number">01</div>
+      <span class="step-icon">🌱</span>
+      <div class="step-title">Healthy Planet</div>
+      <p class="step-desc">The ultimate goal is thriving, cleaner air and green school campuses that run on sustainable circular life cycles.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">02</div>
+      <span class="step-icon">🗑️</span>
+      <div class="step-title">Sorting &amp; Segregation</div>
+      <p class="step-desc">Materials are separated by type — recyclables, organics, hazardous, and residual — using both manual and automated systems.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">03</div>
+      <span class="step-icon">🏭</span>
+      <div class="step-title">Processing</div>
+      <p class="step-desc">Sorting facilities, industrial compost heaps, and recycling hubs separate and breakdown material streams into clean inputs.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">04</div>
+      <span class="step-icon">🚛</span>
+      <div class="step-title">Campus Collection</div>
+      <p class="step-desc">School maintenance teams and local trucks transport separated waste to dedicated recovery hubs.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">05</div>
+      <span class="step-icon">🎯</span>
+      <div class="step-title">Classroom Choice</div>
+      <p class="step-desc">The vital point of origin. Your personal daily action of choosing the correct school bin starts the entire cycle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SORTING GUIDE ===== -->
+<section id="sort">
+  <div class="section-header">
+    <span class="section-eyebrow">Quick Reference</span>
+    <h2 class="section-title">What goes where?</h2>
+    <p class="section-sub">When in doubt, follow this guide to sort your waste correctly.</p>
+  </div>
+  <div class="sort-grid">
+    <div class="bin-card bin-green"><span class="bin-icon">🍗</span><div class="bin-label" style="color:#b57d15;">LEFTOVERS</div><div class="bin-items">Food scraps, bones, fruit cores</div></div>
+    <div class="bin-card bin-blue"><span class="bin-icon">🧴</span><div class="bin-label" style="color:#0f3bbf;">BOTTLES</div><div class="bin-items">Empty plastic &amp; glass bottles</div></div>
+    <div class="bin-card bin-yellow"><span class="bin-icon">📄</span><div class="bin-label" style="color:#da0b0b;">PAPERS</div><div class="bin-items">Scratch sheets, worksheets</div></div>
+    <div class="bin-card bin-red"><span class="bin-icon">🧻</span><div class="bin-label" style="color:#4d0643;">TISSUE</div><div class="bin-items">Residual / sanitary waste</div></div>
+    <div class="bin-card bin-brown"><span class="bin-icon">📦</span><div class="bin-label" style="color:#301202;">CARTON</div><div class="bin-items">Cardboard, paper cups, juice boxes</div></div>
+    <div class="bin-card bin-yellow"><span class="bin-icon">🥢</span><div class="bin-label" style="color:#5b050c;">STICKS</div><div class="bin-items">Wooden, bamboo, craft sticks</div></div>
+    <div class="bin-card bin-yellow"><span class="bin-icon">🥤</span><div class="bin-label" style="color:#087d52;">PLASTIC CUPS</div><div class="bin-items">Without sauce or residue</div></div>
+    <div class="bin-card bin-yellow"><span class="bin-icon">🍬</span><div class="bin-label" style="color:#107d08;">WRAPPERS</div><div class="bin-items">Candy, biscuit, plastic film</div></div>
+    <div class="bin-card bin-magenta"><span class="bin-icon">🍴</span><div class="bin-label" style="color:#bfa513;">UTENSILS</div><div class="bin-items">Single-use spoons &amp; forks</div></div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section id="cta">
+  <span class="section-eyebrow">Join the Movement</span>
+  <h2 class="section-title">Your community needs you on board.</h2>
+  <p class="section-sub">Waste management works when everyone participates. Share the guide, organise a cleanup, or advocate for better infrastructure.</p>
+  <div class="cta-actions">
+    <a href="login.html" class="btn btn-dark"><i class="fas fa-sign-in-alt"></i> Login to Check-in</a>
+    <a href="#sort" class="btn btn-outline" style="border-color:var(--green);color:var(--green);">View Sorting Guide</a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-brand"><i class="fas fa-leaf"></i> ClearCycle</div>
+  <div class="footer-copy">© 2026 ClearCycle · Building cleaner communities.</div>
+  <div class="footer-dev">Designed by <a href="#">Manuel · Pacsi · Ventura</a></div>
+  <ul class="footer-links">
+    <li><a href="#pillars">About</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#sort">Sort Guide</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+</footer>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg">Welcome!</span></div>
+
+<script>
+  (function() {
+    // Toast
+    window.showToast = function(msg) {
+      const toast = document.getElementById('toast');
+      const span = document.getElementById('toastMsg');
+      span.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    };
+
+    // Check if user logged in
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (user) {
+      const nav = document.querySelector('.nav-links');
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="login-badge"><i class="fas fa-user-check"></i> ${user.grade}-${user.section}</span>`;
+      nav.appendChild(li);
+      const loginBtn = document.querySelector('.nav-login-btn');
+      if (loginBtn) {
+        loginBtn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Dashboard';
+        loginBtn.href = 'dashboard.html';
+      }
+    }
+
+    // Hero counter
+    const counter = document.getElementById('heroCounter');
+    if (counter) {
+      let val = 0;
+      const target = 78;
+      const step = () => {
+        if (val < target) { val++; counter.textContent = val + '%'; requestAnimationFrame(step); }
+      };
+      setTimeout(step, 500);
+    }
+  })();
+</script>
+</body>
+</html>

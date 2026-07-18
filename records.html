@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Records · ClearCycle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===========================
+           RESET & VARIABLES
+        =========================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --green: #1A3C2B;
+            --lime: #B8F04A;
+            --sand: #E8D9BB;
+            --offwhite: #F5F2EC;
+            --charcoal: #2C2C2C;
+            --muted: #6B7B6E;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--offwhite);
+            min-height: 100vh;
+        }
+
+        /* ===========================
+           NAVIGATION
+        =========================== */
+        .site-nav {
+            background: var(--green);
+            padding: 0 4%;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(184,240,74,0.08);
+        }
+        .nav-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--lime);
+            font-size: 1.1rem;
+        }
+        .nav-brand a { color: var(--lime); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+        .nav-links { display: flex; gap: 0.3rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 0.7rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+        .nav-links a.active { background: var(--lime); color: var(--green); font-weight: 600; }
+
+        /* ===========================
+           MAIN LAYOUT
+        =========================== */
+        .records-main {
+            max-width: 1150px;
+            margin: 1.5rem auto;
+            padding: 0 4%;
+        }
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .records-header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .records-header .count {
+            background: var(--lime);
+            color: var(--green);
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* ===========================
+           SEARCH / FILTER BAR
+        =========================== */
+        .search-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .search-bar input, .search-bar select {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 2px solid rgba(0,0,0,0.06);
+            background: var(--white);
+            font-size: 0.85rem;
+            flex: 1;
+            min-width: 120px;
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .search-bar input:focus, .search-bar select:focus {
+            border-color: var(--lime);
+            box-shadow: 0 0 0 4px rgba(184,240,74,0.15);
+        }
+        .search-bar .clear-btn {
+            background: var(--white);
+            border: 2px solid rgba(0,0,0,0.06);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .search-bar .clear-btn:hover { background: #eee; }
+
+        /* ===========================
+           TABLE
+        =========================== */
+        .table-wrap {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            box-shadow: var(--shadow);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 700px;
+        }
+        thead { background: var(--green); color: var(--lime); }
+        th {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.7rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            color: var(--charcoal);
+            font-size: 0.85rem;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafaf8; }
+        .empty-state { text-align: center; padding: 3rem 1.5rem; color: var(--muted); }
+        .empty-state i { font-size: 3rem; display: block; margin-bottom: 0.8rem; opacity: 0.2; }
+
+        .record-id { font-family: monospace; color: var(--muted); font-size: 0.8rem; }
+        .grade-badge {
+            background: var(--lime);
+            color: var(--green);
+            padding: 0.15rem 0.6rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .qr-cell { font-family: monospace; font-size: 0.78rem; color: var(--muted); }
+        .time-badge { font-size: 0.8rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+
+        .record-row.off-schedule { border-left: 4px solid #d1d5db; background: #f9fafb; }
+        .record-row.off-schedule td { color: #6b7280; }
+        .record-row.off-schedule .grade-badge { background: #d1d5db; color: #4b5563; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .status-badge.on-schedule { background: #d4edda; color: #155724; }
+        .status-badge.off-schedule { background: #e5e7eb; color: #4b5563; border: 1px solid #d1d5db; }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 600px) {
+            .site-nav { height: auto; padding: 0.6rem 4%; flex-wrap: wrap; gap: 0.3rem; }
+            .nav-brand { font-size: 0.9rem; }
+            .nav-links a { font-size: 0.6rem; padding: 0.2rem 0.6rem; }
+            .records-header h1 { font-size: 1.1rem; }
+            .search-bar input, .search-bar select { min-width: 100px; font-size: 0.8rem; padding: 0.4rem 0.8rem; }
+            .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            table { min-width: 600px; font-size: 0.8rem; }
+            th, td { padding: 0.5rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===========================
+         NAVIGATION
+    =========================== -->
+    <nav class="site-nav">
+        <div class="nav-brand"><a href="index.html"><i class="fas fa-leaf"></i> ClearCycle</a></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="scanner.html">Scan QR</a>
+            <a href="records.html" class="active">Records</a>
+            <a href="login.html" id="logoutLink">Logout</a>
+        </div>
+    </nav>
+
+    <div class="records-main">
+        <div class="records-header">
+            <h1><i class="fas fa-clipboard-list"></i> Waste Records</h1>
+            <span class="count" id="recordCount">0 records</span>
+        </div>
+
+        <!-- ===========================
+             SEARCH / FILTER BAR
+        =========================== -->
+        <div class="search-bar">
+            <input type="text" id="searchGrade" placeholder="🔍 Grade (e.g. 10)" />
+            <input type="text" id="searchSection" placeholder="🔍 Section (e.g. 2)" />
+            <input type="text" id="searchDate" placeholder="🔍 Date (e.g. July 18)" />
+            <select id="searchStatus">
+                <option value="">All Statuses</option>
+                <option value="On Schedule">🟢 On Schedule</option>
+                <option value="Off Schedule">⚪ Off Schedule</option>
+            </select>
+            <button class="clear-btn" id="clearSearch"><i class="fas fa-undo"></i> Clear</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Grade</th>
+                        <th>Section</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>QR Code</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody">
+                    <tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No records found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        /* ===========================
+           RECORDS PAGE
+           Anyone can view records, even without logging in,
+           so we don't force a redirect here.
+        =========================== */
+
+        // Get all filter elements
+        const gradeInput = document.getElementById('searchGrade');
+        const sectionInput = document.getElementById('searchSection');
+        const dateInput = document.getElementById('searchDate');
+        const statusSelect = document.getElementById('searchStatus');
+        const clearBtn = document.getElementById('clearSearch');
+
+        function renderRecords() {
+            const records = JSON.parse(localStorage.getItem('wasteRecords') || '[]');
+
+            // Get current filter values
+            const gradeFilter = gradeInput.value.trim().toLowerCase();
+            const sectionFilter = sectionInput.value.trim().toLowerCase();
+            const dateFilter = dateInput.value.trim().toLowerCase();
+            const statusFilter = statusSelect.value;
+
+            let filtered = records;
+
+            // Apply filters
+            if (gradeFilter) filtered = filtered.filter(r => r.grade.toLowerCase().includes(gradeFilter));
+            if (sectionFilter) filtered = filtered.filter(r => r.section.toLowerCase().includes(sectionFilter));
+            if (dateFilter) filtered = filtered.filter(r => r.date.toLowerCase().includes(dateFilter));
+            if (statusFilter) filtered = filtered.filter(r => r.status === statusFilter);
+
+            // Newest records first.
+            filtered = filtered.slice().reverse();
+
+            const tbody = document.getElementById('recordsBody');
+            const countEl = document.getElementById('recordCount');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No matching records</td></tr>`;
+                countEl.textContent = '0 records';
+                return;
+            }
+
+            countEl.textContent = `${filtered.length} record${filtered.length > 1 ? 's' : ''}`;
+
+            tbody.innerHTML = filtered.map(r => {
+                const isOffSchedule = r.status === 'Off Schedule';
+                const rowClass = isOffSchedule ? 'record-row off-schedule' : 'record-row';
+                const statusBadge = isOffSchedule
+                    ? '<span class="status-badge off-schedule">⚪ Off Schedule</span>'
+                    : '<span class="status-badge on-schedule">🟢 On Schedule</span>';
+
+                return `
+                    <tr class="${rowClass}">
+                        <td class="record-id">#${r.recordId}</td>
+                        <td><span class="grade-badge">G${r.grade}</span></td>
+                        <td>Sec ${r.section}</td>
+                        <td>${r.date}</td>
+                        <td><span class="time-badge">${r.time}</span></td>
+                        <td class="qr-cell">${r.qrCode}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Event listeners for filters
+        gradeInput.addEventListener('input', renderRecords);
+        sectionInput.addEventListener('input', renderRecords);
+        dateInput.addEventListener('input', renderRecords);
+        statusSelect.addEventListener('change', renderRecords);
+
+        // Clear button - resets all filters and re-renders
+        clearBtn.addEventListener('click', function () {
+            gradeInput.value = '';
+            sectionInput.value = '';
+            dateInput.value = '';
+            statusSelect.value = '';
+            renderRecords(); // Re-render with cleared values
+        });
+
+        document.getElementById('logoutLink').addEventListener('click', function (e) {
+            e.preventDefault();
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+
+        // Initial render
+        renderRecords();
+    </script>
+</body>
+</html>

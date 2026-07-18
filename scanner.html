@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scan QR · ClearCycle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- QR Scanning Library. This is the only outside library the project uses. -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        /* ===========================
+           RESET & VARIABLES
+        =========================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --green: #1A3C2B;
+            --lime: #B8F04A;
+            --sand: #E8D9BB;
+            --offwhite: #F5F2EC;
+            --charcoal: #2C2C2C;
+            --muted: #6B7B6E;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(0,0,0,0.08);
+            --radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--offwhite);
+            min-height: 100vh;
+        }
+
+        /* ===========================
+           NAVIGATION
+        =========================== */
+        .site-nav {
+            background: var(--green);
+            padding: 0 5%;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(184,240,74,0.08);
+        }
+        .nav-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: var(--lime);
+            font-size: 1.3rem;
+        }
+        .nav-brand a { color: var(--lime); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 0.3rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+        .nav-links a.active { background: var(--lime); color: var(--green); font-weight: 600; }
+
+        /* ===========================
+           MAIN LAYOUT
+        =========================== */
+        .scan-main {
+            max-width: 560px;
+            margin: 2.5rem auto;
+            padding: 0 5%;
+        }
+        .scan-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .scan-card h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--green);
+            font-size: 1.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .scan-card .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+        /* ===========================
+           SCREEN 1 - START BUTTON
+        =========================== */
+        .start-zone {
+            border: 2px dashed rgba(0,0,0,0.1);
+            border-radius: var(--radius);
+            padding: 3rem 1.5rem;
+        }
+        .start-zone i { font-size: 3rem; color: var(--lime); margin-bottom: 1rem; display: block; }
+        .btn-scan {
+            background: var(--lime);
+            color: var(--green);
+            border: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.9rem 2.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn-scan:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(184,240,74,0.35); }
+
+        /* ===========================
+           SCREEN 2 - LIVE CAMERA
+        =========================== */
+        #cameraZone { display: none; }
+        #qr-reader {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid var(--green);
+        }
+        .scanning-note {
+            margin-top: 1rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #2e7d32;
+            animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .btn-cancel {
+            margin-top: 1rem;
+            background: none;
+            border: 1px solid rgba(0,0,0,0.1);
+            color: var(--muted);
+            padding: 0.6rem 1.4rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* ===========================
+           RESULT SCREENS
+           (Success / Invalid / Duplicate)
+        =========================== */
+        .result-zone { display: none; }
+        .result-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+        .result-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.4rem;
+        }
+        .result-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .result-zone.success .result-title { color: #1e7e34; }
+        .result-zone.invalid .result-title { color: #c0392b; }
+        .result-zone.duplicate .result-title { color: #b8860b; }
+
+        .detail-list {
+            background: var(--offwhite);
+            border-radius: 14px;
+            padding: 1.2rem 1.5rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-row .k { color: var(--muted); }
+        .detail-row .v { font-weight: 600; color: var(--charcoal); }
+
+        .result-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            background: var(--lime);
+            color: var(--green);
+            border: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0.8rem 1.6rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-outline {
+            background: none;
+            border: 1px solid rgba(0,0,0,0.12);
+            color: var(--charcoal);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.8rem 1.6rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- ===========================
+         NAVIGATION
+    =========================== -->
+    <nav class="site-nav">
+        <div class="nav-brand"><a href="index.html"><i class="fas fa-leaf"></i> ClearCycle</a></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="scanner.html" class="active">Scan QR</a>
+            <a href="records.html">Records</a>
+            <a href="login.html" id="logoutLink">Logout</a>
+        </div>
+    </nav>
+
+    <div class="scan-main">
+        <div class="scan-card">
+            <h1><i class="fas fa-qrcode"></i> Scan the Bin's QR Code</h1>
+            <p class="hint">Point your camera at the official ClearCycle bin sticker.</p>
+
+            <!-- ===========================
+                 SCREEN 1: START SCAN BUTTON
+                 Nothing happens until the student presses this button.
+                 The camera never opens automatically.
+            =========================== -->
+            <div class="start-zone" id="startZone">
+                <i class="fas fa-camera"></i>
+                <div>Camera is off. Tap below to begin.</div>
+                <button class="btn-scan" id="startScanBtn"><i class="fas fa-play"></i> Start Scanning</button>
+            </div>
+
+            <!-- ===========================
+                 SCREEN 2: LIVE CAMERA PREVIEW
+            =========================== -->
+            <div id="cameraZone">
+                <div id="qr-reader"></div>
+                <div class="scanning-note"><span class="pulse-dot"></span> Looking for a QR code...</div>
+                <button class="btn-cancel" id="cancelScanBtn">Cancel</button>
+            </div>
+
+            <!-- ===========================
+                 SCREEN 3: SUCCESS RESULT
+            =========================== -->
+            <div class="result-zone success" id="successZone">
+                <div class="result-icon">✅</div>
+                <div class="result-title">Waste Disposal Recorded</div>
+                <div class="result-sub">Thank you for helping keep the school clean.</div>
+                <div class="detail-list">
+                    <div class="detail-row"><span class="k">Grade</span><span class="v" id="successGrade">--</span></div>
+                    <div class="detail-row"><span class="k">Section</span><span class="v" id="successSection">--</span></div>
+                    <div class="detail-row"><span class="k">Time</span><span class="v" id="successTime">--</span></div>
+                    <div class="detail-row"><span class="k">Status</span><span class="v" id="successStatus">--</span></div>
+                </div>
+                <div class="result-actions">
+                    <a href="dashboard.html" class="btn-primary"><i class="fas fa-tachometer-alt"></i> Back to Dashboard</a>
+                    <a href="records.html" class="btn-outline"><i class="fas fa-table"></i> View Records</a>
+                </div>
+            </div>
+
+            <!-- ===========================
+                 SCREEN 4: INVALID QR RESULT
+            =========================== -->
+            <div class="result-zone invalid" id="invalidZone">
+                <div class="result-icon">❌</div>
+                <div class="result-title">Invalid QR Code</div>
+                <div class="result-sub">This QR Code is not registered.</div>
+                <div class="result-actions">
+                    <button class="btn-primary" id="retryFromInvalidBtn"><i class="fas fa-redo"></i> Scan Again</button>
+                    <a href="dashboard.html" class="btn-outline"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                </div>
+            </div>
+
+            <!-- ===========================
+                 SCREEN 5: DUPLICATE RESULT
+            =========================== -->
+            <div class="result-zone duplicate" id="duplicateZone">
+                <div class="result-icon">⚠️</div>
+                <div class="result-title">Already Checked In Today</div>
+                <div class="result-sub">Your section already submitted attendance today.</div>
+                <div class="result-actions">
+                    <a href="records.html" class="btn-primary"><i class="fas fa-table"></i> View Records</a>
+                    <a href="dashboard.html" class="btn-outline"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ===========================
+           LOGIN CHECK
+        =========================== */
+        const userData = JSON.parse(localStorage.getItem('currentUser'));
+        if (!userData || !userData.id) {
+            window.location.href = 'login.html';
+        }
+
+        // The one and only QR code this system accepts.
+        const VALID_QR_CODE = 'CLEARCYCLE_BIN_01';
+
+        // The official collection schedule.
+        const SCHEDULE_START_HOUR = 16; // 4:00 PM (24-hour time)
+        const SCHEDULE_START_MIN = 0;
+        const SCHEDULE_END_HOUR = 16;   // 4:30 PM
+        const SCHEDULE_END_MIN = 30;
+
+        let html5QrCode = null;
+
+        /* ===========================
+           SHOW / HIDE SCREENS
+           Only one of these five zones is visible at a time.
+        =========================== */
+        function showZone(zoneId) {
+            const zones = ['startZone', 'cameraZone', 'successZone', 'invalidZone', 'duplicateZone'];
+            zones.forEach(id => {
+                document.getElementById(id).style.display = (id === zoneId) ? 'block' : 'none';
+            });
+        }
+        showZone('startZone');
+
+        /* ===========================
+           STEP 1: START SCANNING
+           This asks the browser for camera permission and shows
+           the live preview. Attendance is NOT saved here.
+        =========================== */
+        document.getElementById('startScanBtn').addEventListener('click', startCamera);
+        document.getElementById('retryFromInvalidBtn').addEventListener('click', startCamera);
+        document.getElementById('cancelScanBtn').addEventListener('click', function () {
+            stopCamera();
+            showZone('startZone');
+        });
+
+        function startCamera() {
+            showZone('cameraZone');
+            html5QrCode = new Html5Qrcode('qr-reader');
+
+            html5QrCode.start(
+                { facingMode: 'environment' }, // use the back camera on phones
+                { fps: 10, qrbox: { width: 230, height: 230 } },
+                onScanSuccess,
+                function onScanFailure() { /* ignore - this fires many times per second while searching */ }
+            ).catch(function (err) {
+                alert('Could not open the camera. Please allow camera access and try again.');
+                showZone('startZone');
+            });
+        }
+
+        function stopCamera() {
+            if (html5QrCode) {
+                html5QrCode.stop().catch(() => {});
+            }
+        }
+
+        /* ===========================
+           STEP 2: HANDLE A SUCCESSFUL SCAN
+        =========================== */
+        function onScanSuccess(decodedText) {
+            stopCamera();
+
+            if (decodedText.trim() !== VALID_QR_CODE) {
+                showZone('invalidZone');
+                return;
+            }
+
+            if (hasAlreadyCheckedInToday()) {
+                showZone('duplicateZone');
+                return;
+            }
+
+            saveAttendanceRecord(decodedText.trim());
+        }
+
+        /* ===========================
+           DUPLICATE PROTECTION
+           A section can only check in once per day.
+        =========================== */
+        function hasAlreadyCheckedInToday() {
+            const records = JSON.parse(localStorage.getItem('wasteRecords') || '[]');
+            const today = getTodayDateString();
+            return records.some(r => r.sectionId === userData.id && r.date === today);
+        }
+
+        /* ===========================
+           SAVE THE ATTENDANCE RECORD
+        =========================== */
+        function getTodayDateString() {
+            return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function isWithinSchedule(now) {
+            const start = new Date(now);
+            start.setHours(SCHEDULE_START_HOUR, SCHEDULE_START_MIN, 0, 0);
+            const end = new Date(now);
+            end.setHours(SCHEDULE_END_HOUR, SCHEDULE_END_MIN, 0, 0);
+            return now >= start && now <= end;
+        }
+
+        function makeRecordId(existingRecords) {
+            const nextNumber = existingRecords.length + 1;
+            return String(nextNumber).padStart(4, '0');
+        }
+
+        function saveAttendanceRecord(qrCode) {
+            const now = new Date();
+            const records = JSON.parse(localStorage.getItem('wasteRecords') || '[]');
+            const onSchedule = isWithinSchedule(now);
+
+            const newRecord = {
+                recordId: makeRecordId(records),
+                sectionId: userData.id,
+                grade: userData.grade,
+                section: userData.section,
+                date: getTodayDateString(),
+                time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+                timestamp: now.toISOString(),
+                qrCode: qrCode,
+                status: onSchedule ? 'On Schedule' : 'Off Schedule',
+                onSchedule: onSchedule
+            };
+
+            records.push(newRecord);
+            localStorage.setItem('wasteRecords', JSON.stringify(records));
+
+            // Fill in and show the success screen.
+            document.getElementById('successGrade').textContent = `Grade ${newRecord.grade}`;
+            document.getElementById('successSection').textContent = `Section ${newRecord.section}`;
+            document.getElementById('successTime').textContent = newRecord.time;
+            document.getElementById('successStatus').textContent =
+                newRecord.status === 'On Schedule' ? '🟢 On Schedule' : '⚪ Off Schedule';
+            showZone('successZone');
+        }
+
+        /* ===========================
+           LOGOUT
+        =========================== */
+        document.getElementById('logoutLink').addEventListener('click', function (e) {
+            e.preventDefault();
+            stopCamera();
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>
